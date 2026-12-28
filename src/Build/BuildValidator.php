@@ -154,6 +154,88 @@ final class BuildValidator
             }
         }
 
+        // Detect circular dependencies only after basic structure is valid.
+        if ($errors === []) {
+            $errors = array_merge($errors, $this->detectCircularDependencies($targets));
+        }
+
         return $errors;
+    }
+
+    /**
+     * Detects circular dependencies among targets.
+     *
+     * @param array<string|int, mixed> $targets
+     * @return list<string>
+     */
+    private function detectCircularDependencies(array $targets): array
+    {
+        $errors = [];
+        $visiting = [];
+        $visited = [];
+
+        foreach (array_keys($targets) as $start) {
+            $start = (string) $start;
+            if (isset($visited[$start])) {
+                continue;
+            }
+
+            $path = [];
+            if ($this->hasCycle($targets, $start, $visiting, $visited, $path)) {
+                $cycle = implode(' -> ', $path);
+                $errors[] = sprintf("Circular dependency detected: %s.", $cycle);
+            }
+        }
+
+        return $errors;
+    }
+
+    /**
+     * Depth-first cycle detection.
+     *
+     * @param array<string|int, mixed> $targets
+     * @param array<string, true> $visiting
+     * @param array<string, true> $visited
+     * @param list<string> $path
+     */
+    private function hasCycle(
+        array $targets,
+        string $current,
+        array &$visiting,
+        array &$visited,
+        array &$path
+    ): bool {
+        if (isset($visiting[$current])) {
+            $path[] = $current;
+            return true;
+        }
+
+        if (isset($visited[$current])) {
+            return false;
+        }
+
+        $visiting[$current] = true;
+        $path[] = $current;
+
+        $target = $targets[$current] ?? null;
+        $depends = is_array($target) && isset($target['depends']) && is_array($target['depends'])
+            ? $target['depends']
+            : [];
+
+        foreach ($depends as $dependency) {
+            if (!is_string($dependency) || !array_key_exists($dependency, $targets)) {
+                continue;
+            }
+
+            if ($this->hasCycle($targets, $dependency, $visiting, $visited, $path)) {
+                return true;
+            }
+        }
+
+        array_pop($path);
+        unset($visiting[$current]);
+        $visited[$current] = true;
+
+        return false;
     }
 }
