@@ -43,18 +43,48 @@ final class CommandLineParser
      */
     public static function tokenize(string $command): array
     {
-        preg_match_all('/"((?:\\\\.|[^"])*)"|\'((?:\\\\.|[^\'])*)\'|(\S+)/', $command, $matches, PREG_SET_ORDER);
         $argv = [];
+        $token = '';
+        $tokenStarted = false;
+        $quote = null;
+        $length = strlen($command);
 
-        foreach ($matches as $match) {
-            if ($match[1] !== '') {
-                $token = preg_replace('/\\\\(["\\\\])/', '$1', $match[1]);
-            } elseif ($match[2] !== '') {
-                $token = preg_replace('/\\\\([\'\\\\])/', '$1', $match[2]);
-            } else {
-                $token = $match[3];
+        for ($i = 0; $i < $length; ++$i) {
+            $character = $command[$i];
+
+            if ($quote !== null) {
+                if ($character === '\\' && $i + 1 < $length
+                    && ($command[$i + 1] === $quote || $command[$i + 1] === '\\')) {
+                    $token .= $command[++$i];
+                } elseif ($character === $quote) {
+                    $quote = null;
+                } else {
+                    $token .= $character;
+                }
+
+                continue;
             }
 
+            if ($character === '"' || $character === "'") {
+                $quote = $character;
+                $tokenStarted = true;
+            } elseif (ctype_space($character)) {
+                if ($tokenStarted) {
+                    $argv[] = $token;
+                    $token = '';
+                    $tokenStarted = false;
+                }
+            } else {
+                $token .= $character;
+                $tokenStarted = true;
+            }
+        }
+
+        if ($quote !== null) {
+            throw new \InvalidArgumentException('Command contains an unbalanced quote.');
+        }
+
+        if ($tokenStarted) {
             $argv[] = $token;
         }
 
