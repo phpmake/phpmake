@@ -43,7 +43,7 @@ A build file is a JSON object with required `name`, `description`, `version`, `t
 }
 ```
 
-Unknown properties, task types, and task parameters are rejected. The published contract is [build-schema.json](../schema/build-schema.json).
+Unknown properties, task types, and task parameters are rejected. Circular dependencies are rejected. The published contract is [build-schema.json](../schema/build-schema.json).
 
 ## Built-in tasks
 
@@ -86,7 +86,7 @@ Links are rejected. Extraction safety remains the responsibility of the applicat
 | `--help` | `-h` | Show usage |
 | `--version` | `-v` | Show version |
 | `--init` | — | Create sample `build.json` |
-| `--validate-build` | `-vb` | Validate configuration only |
+| `--validate-build` | `-vb` | Validate configuration only (rejects circular dependencies) |
 | `--diagnostics` | — | Show PHP/runtime information |
 | `--debug` | `-d` | Enable diagnostics |
 | `--silent` | `-s` | Suppress normal output; errors remain on STDERR |
@@ -109,8 +109,8 @@ PHPMake writes `build.log` in the working directory by default. The active log r
 | Problem | Check |
 |---|---|
 | Build file not found | Run from the directory containing `build.json`. |
-| Invalid configuration | Run `--validate-build`; check required fields, task types, and parameters. |
-| Missing/circular dependency | Check every `depends` target. |
+| Invalid configuration | Run `--validate-build`; check required fields, task types, parameters, and circular dependencies. |
+| Missing/circular dependency | Check every `depends` target; validation rejects cycles. |
 | Path safety error | Resolve the path from the working directory and inspect links/junctions. |
 | Copy/archive failure | Check source, permissions, destination, links, and resource limits. |
 | Command not found | Verify executable path and argument tokenization. |
