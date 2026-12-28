@@ -61,4 +61,31 @@ final class CommandLineParserTest extends TestCase
         // Assert
         self::assertSame(['php', 'C:\\Program Files\\tool.php', 'two words'], $arguments);
     }
+
+    /** Preserves empty quoted arguments and combines quoted segments within a token. */
+    public function testTokenizePreservesEmptyArgumentsAndEmbeddedQuotes(): void
+    {
+        // Arrange
+        $command = 'tool "" \'\' --flag="value with spaces" ab"cd ef"';
+
+        // Act
+        $arguments = CommandLineParser::tokenize($command);
+
+        // Assert
+        self::assertSame(['tool', '', '', '--flag=value with spaces', 'abcd ef'], $arguments);
+    }
+
+    /** Rejects an unterminated quoted argument when tokenizing directly. */
+    public function testTokenizeRejectsUnbalancedQuotes(): void
+    {
+        // Arrange
+        $command = 'tool "unterminated';
+
+        // Assert
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('unbalanced quote');
+
+        // Act
+        CommandLineParser::tokenize($command);
+    }
 }
