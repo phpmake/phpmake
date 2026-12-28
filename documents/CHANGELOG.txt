@@ -1,3 +1,8 @@
+PHPMake 2.1.1 - 2027-12-1
+--------------------
+* Fix detect circular dependencies during build validation
+* Update documentation.
+
 PHPMake 2.1.0 - 2026-11-26
 --------------------
 * Harden process execution, timeouts, output handling, and cleanup.
@@ -24,6 +29,12 @@ PHPMake 2.0.1 - 2025-05-18
 * Clean up code.
 * Update dependencies.
 
-PHPMake 2.0.0 - 2025-05-18
+
+PHPMake 2.0.0 - 2025-05-19
+-------------------------
+* Refactor project.
+* Clean up code.
+
+PHPMake 1.0.0 - 2025-05-18
 -------------------------
 * Initial release.

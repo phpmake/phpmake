@@ -6,5 +6,5 @@ namespace PhpMake;
 final class Config
 {
     /** Current PHPMake release version. */
-    public const TOOL_VERSION = '2.1.0';
+    public const TOOL_VERSION = '2.1.1';
 }
