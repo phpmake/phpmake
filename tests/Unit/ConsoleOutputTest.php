@@ -73,7 +73,7 @@ final class ConsoleOutputTest extends TestCase
         // Arrange
         $sourcePath = dirname(__DIR__, 2) . '/src/Cli/ConsoleOutput.php';
         $script = sprintf(
-            'require %s; (new \\PhpMake\\Cli\\ConsoleOutput())->error(%s);',
+            'require %s; (new \\' . \PhpMake\Cli\ConsoleOutput::class . '())->error(%s);',
             var_export($sourcePath, true),
             var_export('Build failed', true)
         );

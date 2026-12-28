@@ -130,7 +130,7 @@ final class PosixProcessLauncherTest extends TestCase
         return sprintf(
             'require %s; require %s; '
             . '$arguments = json_decode(base64_decode($argv[1], true), true, 512, JSON_THROW_ON_ERROR); '
-            . '$result = \PhpMake\Process\PosixProcessLauncher::prepare($arguments); '
+            . ('$result = \\' . \PhpMake\Process\PosixProcessLauncher::class . '::prepare($arguments); ')
             . 'echo json_encode(['
             . '"posixAvailable" => function_exists("posix_setsid") && function_exists("posix_kill"), '
             . '"result" => $result'

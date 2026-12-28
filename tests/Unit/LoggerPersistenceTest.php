@@ -180,7 +180,7 @@ final class LoggerPersistenceTest extends TestCase
         self::assertSame(0, file_put_contents($logFile . '.lock', ''));
         $workerCount = 6;
         $messagesPerWorker = 25;
-        $workerCode = 'require $argv[1]; $logger = new \\PhpMake\\Utilities\\Logger(false, true, false, $argv[2]);'
+        $workerCode = 'require $argv[1]; $logger = new \\' . \PhpMake\Utilities\Logger::class . '(false, true, false, $argv[2]);'
             . ' for ($i = 0; $i < (int) $argv[4]; ++$i) { $logger->info($argv[3] . "-" . $i); }';
         $processes = [];
 
